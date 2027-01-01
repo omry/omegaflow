@@ -1,7 +1,7 @@
 {
   "name": "omegaflow-website",
   "private": true,
-  "packageManager": "pnpm@11.21.0",
+  "packageManager": "pnpm@11.28.5",
   "scripts": {
     "schema-docs": "python3 scripts/update_recording_schema_docs.py",
     "build": "python3 scripts/update_recording_schema_docs.py && docusaurus build",
