@@ -15,7 +15,7 @@ python -m pip install -e '.[dev]'
 ## Website development
 
 Use Node 24, as declared in `website/.nvmrc`.
-The website pins pnpm 11.21.0 in `website/package.json`. Enable Corepack
+The website pins its pnpm version in `website/package.json`. Enable Corepack
 with your Node installation:
 
 ```bash
@@ -52,8 +52,8 @@ corepack pnpm run check
 [Shared Node maintenance workflows](https://github.com/hydra-ecosystem/github-actions/blob/main/docs/node-maintenance.md)
 audit the standalone `website` project and validate proposals with its `check`
 script. This runs the schema checks and production build. The configuration in
-`.github/node-maintenance.json` requires Node 24 and pnpm 11.21.0, matching the
-project declarations. Setup changes are reviewed here; the audit reports a
+`.github/node-maintenance.json` follows the shared Node and pnpm versions, which
+must match the project declarations. Setup changes are reviewed here; the audit reports a
 configuration mismatch in the run and one configuration issue rather than
 silently rewriting declarations.
 
