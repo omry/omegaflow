@@ -41,3 +41,4 @@ minimumReleaseAgeExclude:
 - webpack-dev-middleware@7.4.6
 - ws@7.5.16
 - ws@8.23.4
+- qs@6.15.5
