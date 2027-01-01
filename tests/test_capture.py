@@ -1592,6 +1592,36 @@ def test_coordinator_fault_injection_always_closes_and_cleans_once(
     assert calls.count("terminal:close") == 1
 
 
+def test_coordinator_removes_read_only_directories_without_following_links(
+    tmp_path: Path,
+) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "keep").write_text("keep")
+    outside.chmod(0o555)
+
+    class ReadOnlyFilesRunner(FaultRunner):
+        def start(self, context: CaptureContext) -> None:
+            super().start(context)
+            package = context.paths.temporary / "home/cache/package"
+            (package / "nested").mkdir(parents=True)
+            (package / "nested/file").write_text("cached")
+            (package / "link").symlink_to(outside, target_is_directory=True)
+            (package / "nested").chmod(0o000)
+            package.chmod(0o555)
+
+    result = CaptureCoordinator(
+        terminal_runner_factory=lambda: ReadOnlyFilesRunner(
+            "terminal", [], failures=set()
+        ),
+        browser_runner_factory=lambda: FaultRunner("browser", [], failures=set()),
+    ).capture(lifecycle_plan(), tmp_path / "run", workspace=tmp_path)
+
+    assert not result.context.paths.temporary.exists()
+    assert (outside / "keep").read_text() == "keep"
+    assert outside.stat().st_mode & 0o777 == 0o555
+
+
 def test_primary_failure_and_cleanup_failure_are_both_retained(
     tmp_path: Path,
 ) -> None:

@@ -8,6 +8,7 @@ temporary namespaces.
 
 from __future__ import annotations
 
+import os
 import shutil
 import stat
 import time
@@ -338,6 +339,21 @@ class CaptureFailureCollector:
         if self._primary is not None:
             raise failure from self._primary.error
         raise failure from self._cleanup[0].error
+
+
+def _remove_temporary_directory(path: Path) -> None:
+    """Remove the directory, including read-only directories from recorded tools."""
+    try:
+        shutil.rmtree(path)
+    except PermissionError:
+        # os.walk() lists symlinks to directories. Never change their targets.
+        os.chmod(path, stat.S_IRWXU)
+        for parent, directories, _ in os.walk(path):
+            for name in directories:
+                directory = os.path.join(parent, name)
+                if not os.path.islink(directory):
+                    os.chmod(directory, stat.S_IRWXU)
+        shutil.rmtree(path)
 
 
 def _failure_detail(operation: str, error: BaseException) -> CaptureFailureDetail:
@@ -1031,7 +1047,7 @@ class CaptureCoordinator:
                 except BaseException as exc:
                     failures.record_cleanup("close terminal runner", exc)
             try:
-                shutil.rmtree(context.paths.temporary)
+                _remove_temporary_directory(context.paths.temporary)
             except FileNotFoundError:
                 pass
             except BaseException as exc:
